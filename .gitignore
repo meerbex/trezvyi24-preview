@@ -1,0 +1,4 @@
+_gen/
+shots/lh-*
+node_modules/
+.DS_Store

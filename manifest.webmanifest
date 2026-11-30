@@ -1,0 +1,10 @@
+{
+  "name": "Трезвый водитель 24/7",
+  "short_name": "Трезвый водитель",
+  "lang": "ru",
+  "start_url": "/trezvyi24-preview/",
+  "display": "browser",
+  "background_color": "#161513",
+  "theme_color": "#161513",
+  "icons": [{ "src": "assets/apple-touch-icon.png", "sizes": "180x180", "type": "image/png" }]
+}
