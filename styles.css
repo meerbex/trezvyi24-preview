@@ -124,6 +124,9 @@ html{touch-action:manipulation}
 .done-pill{height:44px;padding:0 20px;background:var(--text);color:var(--bg);border:0;border-radius:12px;font-weight:500;font-size:15px;cursor:pointer;transition:transform 150ms var(--ease),background-color 150ms var(--ease)}
 .done-pill:active{transform:scale(.98)}
 .done-pill[hidden]{display:none}
+.done-pill{position:relative;overflow:hidden}
+.done-pill.auto::after{content:'';position:absolute;left:0;right:0;bottom:0;height:4px;background:var(--accent);transform-origin:left center;animation:auto-fill var(--auto-ms,1600ms) linear forwards}
+@keyframes auto-fill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 .grab{flex:none;display:grid;place-items:center;width:100%;height:32px;padding:0;background:none;border:0;cursor:grab;touch-action:none}
 .grab span{width:36px;height:4px;border-radius:2px;background:rgba(239,233,222,.28)}
 .sheet-body{flex:1;min-height:0;display:flex;flex-direction:column;padding:0 16px calc(16px + env(safe-area-inset-bottom));overflow:hidden}

@@ -77,7 +77,7 @@
     pinEl = document.getElementById('pin');
     pinLetter = document.getElementById('pin-letter');
 
-    map.on('dragstart', function () { userMoving = true; pinEl.classList.add('lift'); });
+    map.on('dragstart', function () { userMoving = true; pinEl.classList.add('lift'); emit('touchmap'); });
     map.on('moveend', function () {
       if (!userMoving) return;
       userMoving = false;
@@ -90,7 +90,7 @@
       clearTimeout(tapT);
       tapT = setTimeout(function () { emit('tap', ll); }, 260);
     });
-    map.on('dblclick zoomstart', function () { clearTimeout(tapT); });
+    map.on('dblclick zoomstart', function () { clearTimeout(tapT); emit('touchmap'); });
     return map;
   }
 

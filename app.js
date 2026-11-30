@@ -152,7 +152,20 @@
   var doneBtn = $('#done');
   var picking = 'from';
 
+  /* автоподтверждение: карту отпустили и 1,6 с не трогают = как нажать «Готово».
+     Полоска на кнопке показывает отсчёт; любое касание карты или поля его сбрасывает. */
+  var AUTO_MS = 1600, autoT = null;
+  function autoCancel() { clearTimeout(autoT); autoT = null; doneBtn.classList.remove('auto'); }
+  function autoArm() {
+    autoCancel();
+    if (!picking || doneBtn.hidden) return;
+    void doneBtn.offsetWidth;
+    doneBtn.style.setProperty('--auto-ms', AUTO_MS + 'ms');
+    doneBtn.classList.add('auto');
+    autoT = setTimeout(function () { autoT = null; if (picking && !doneBtn.hidden) { vib(8); confirmPick(); } else autoCancel(); }, AUTO_MS);
+  }
   function setPicking(k) {
+    autoCancel();
     picking = k;
     if (M) M.setPicking(k);
     updateDone();
@@ -214,22 +227,24 @@
   }
 
   /* адрес под булавкой */
-  var revTimer = null, revCtrl = null, revSeq = 0;
+  /* у «откуда» и «куда» свои таймер и запрос: новый поиск B не отменяет поиск адреса A */
+  var rev = { from: { t: null, c: null, seq: 0 }, to: { t: null, c: null, seq: 0 } };
   function reverse(key, lat, lon) {
-    clearTimeout(revTimer);
-    if (revCtrl) revCtrl.abort();
-    var my = ++revSeq;
+    var R = rev[key];
+    clearTimeout(R.t);
+    if (R.c) R.c.abort();
+    var my = ++R.seq;
     var inp = inputs[key];
     inp.value = ''; inp.placeholder = 'Ищем адрес';
-    revTimer = setTimeout(function () {
-      revCtrl = window.AbortController ? new AbortController() : null;
-      G.reverse(lat, lon, { signal: revCtrl && revCtrl.signal }).then(function (r) {
-        if (my !== revSeq) return;
+    R.t = setTimeout(function () {
+      R.c = window.AbortController ? new AbortController() : null;
+      G.reverse(lat, lon, { signal: R.c && R.c.signal }).then(function (r) {
+        if (my !== R.seq) return;
         inp.placeholder = 'Адрес или место';
         var text = r ? (r.sub ? r.label + ', ' + r.sub : r.label) : 'Точка на карте';
         S[key].text = text; inp.value = text; refresh();
       }, function (err) {
-        if (my !== revSeq || (err && err.name === 'AbortError')) return;
+        if (my !== R.seq || (err && err.name === 'AbortError')) return;
         inp.placeholder = 'Адрес или место';
         S[key].text = 'Точка на карте'; inp.value = 'Точка на карте'; refresh();
       });
@@ -274,11 +289,12 @@
     if (!M) { $('#pin').hidden = true; return; }
     mapReady = true;
     M.init($('#map'));
-    M.on('pinset', function (kind, ll) { pinSet(kind, ll, 'pin'); });
+    M.on('pinset', function (kind, ll) { pinSet(kind, ll, 'pin'); updateDone(); autoArm(); });
+    M.on('touchmap', autoCancel);
     M.on('tap', function (ll) {
       var key = picking || (S.from.lat != null ? 'to' : 'from');
       pinSet(key, ll, 'tapfit');
-      if (picking) M.centerOn(ll); else setPicking(null);
+      if (picking) { M.centerOn(ll); updateDone(); autoArm(); } else setPicking(null);
       vib(8);
     });
     layoutMap();
@@ -389,12 +405,13 @@
   }
   here.addEventListener('click', function () { locate(); });
   loc.addEventListener('click', function () { locate(); });
-  doneBtn.addEventListener('click', function () {
-    vib(10);
+  function confirmPick() {
+    autoCancel();
     if (picking === 'from' && S.to.lat == null) { setPicking('to'); return; }
     setPicking(null);
     if (S.from.lat != null && S.to.lat != null && M) fitNow();
-  });
+  }
+  doneBtn.addEventListener('click', function () { vib(10); confirmPick(); });
   $('#to-pick').addEventListener('click', function () {
     vib(8);
     setPicking('to');
@@ -464,7 +481,7 @@
 
     input.addEventListener('input', function () {
       var q = input.value.trim();
-      revSeq++;
+      rev[key].seq++; clearTimeout(rev[key].t);
       S[key] = { text: q, lat: null, lon: null };   /* текст изменён, координаты сбрасываем */
       if (M) { M.setPoint(key === 'from' ? 'a' : 'b', null); syncRoute(); lastKey = ''; }
       refresh(); updateDone();
@@ -481,6 +498,7 @@
     });
     input.addEventListener('blur', function () { typing = false; refresh(); setTimeout(close, 120); });
     input.addEventListener('focus', function () {
+      autoCancel();
       typing = true; refresh();
       setPicking(key);
       if (!desk.matches) sheetTo('full');
