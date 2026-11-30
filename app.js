@@ -380,6 +380,8 @@
       reverse('from', lat, lon);
     }, function (err) {
       stop();
+      if (auto === true && M && S.from.lat == null) M.centerOn({ lat: C.MAP.center[0], lon: C.MAP.center[1] }, C.MAP.zoom);
+      if (auto === true && err && err.code === 1) { say('Отметьте, откуда ехать: введите адрес или сдвиньте карту.'); return; }
       say(err && err.code === 1
         ? 'Доступ к месту запрещён. Введите адрес или сдвиньте карту.'
         : 'Не удалось определить место. Введите адрес или сдвиньте карту.');
@@ -598,11 +600,14 @@
     });
     if (firstOpen) {
       firstOpen = false;
+      /* Нажали «Заказать»: сразу просим доступ к месту (браузер покажет запрос).
+         Если доступ уже запрещён или его не дали, карта остаётся на центре города. */
+      var ask = function () { if (S.from.lat == null) locate(true); };
       if (navigator.permissions && navigator.permissions.query) {
         navigator.permissions.query({ name: 'geolocation' }).then(function (r) {
-          if (r.state === 'granted' && S.from.lat == null && !o.place && !o.focus) locate(true);
-        }, function () { /* нет доступа к статусу */ });
-      }
+          if (r.state !== 'denied') ask();
+        }, ask);
+      } else ask();
     }
   }
   function closeOrder() {
