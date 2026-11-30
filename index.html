@@ -188,7 +188,10 @@
       <button class="btn btn-main city-btn" type="button" data-open-order><span>Рассчитать поездку</span><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></button>
     </div>
     <figure class="zone-card" data-reveal>
-      <svg id="zone-svg" viewBox="0 0 360 320" role="img" aria-label="Схема: красная зона города, внутри неё цена города"></svg>
+      <button class="zone-open" type="button" data-open-order aria-label="Открыть карту и рассчитать поездку">
+        <img src="assets/zone-map-720.webp" srcset="assets/zone-map-720.webp 720w, assets/zone-map-1280.webp 1280w" sizes="(min-width: 1024px) 640px, 100vw" width="720" height="640" loading="lazy" decoding="async" alt="Карта Бишкека: зона города по цене 800 сом и пример маршрута из A в B по дорогам">
+      </button>
+      <figcaption class="zone-attr">© OpenStreetMap</figcaption>
     </figure>
   </div>
 </section>

@@ -431,6 +431,12 @@ h1{font-weight:500;letter-spacing:-.02em}
 .city-btn{width:100%;height:56px;margin-top:24px}
 .zone-card{margin:0;aspect-ratio:360 / 320;background:#1a1815;border:1px solid var(--line);border-radius:var(--r-card);overflow:hidden}
 .zone-card svg{display:block;width:100%;height:100%}
+.zone-open{display:block;width:100%;height:100%;padding:0;border:0;background:none;cursor:pointer}
+.zone-open img{display:block;width:100%;height:100%;object-fit:cover;transition:transform 400ms var(--ease)}
+.zone-open:hover img{transform:scale(1.02)}
+.zone-card{position:relative}
+.zone-attr{position:absolute;right:8px;bottom:6px;font-size:10px;line-height:14px;color:rgba(255,255,255,.45);pointer-events:none}
+.zone-open:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 .zone-card text{font-family:var(--font);font-weight:500}
 
 @media (min-width:640px){

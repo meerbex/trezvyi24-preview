@@ -653,6 +653,7 @@
   /* ---------- схема зоны города (статичная, из тех же координат, что и карта) ---------- */
   (function drawZone() {
     var svg = $('#zone-svg'), P = Z.ZONE, W = 360, H = 320, pad = 28;
+    if (!svg) return; /* схема заменена картинкой карты assets/zone-map-*.webp (tools/zone_map.py) */
     var minLa = 90, maxLa = -90, minLo = 180, maxLo = -180;
     P.forEach(function (p) { minLa = Math.min(minLa, p[0]); maxLa = Math.max(maxLa, p[0]); minLo = Math.min(minLo, p[1]); maxLo = Math.max(maxLo, p[1]); });
     var kx = Math.cos(((minLa + maxLa) / 2) * Math.PI / 180);
