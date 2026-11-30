@@ -32,6 +32,8 @@ h1,h2,h3,p,ol,ul,dl,dd,dt,fieldset,legend{margin:0;padding:0}
 ol,ul{list-style:none}
 fieldset{border:0;min-width:0}
 button,input,select,textarea{font:inherit;color:inherit}
+/* без зума по двойному тапу, щипок остаётся */
+html{touch-action:manipulation}
 :focus{outline:none}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
