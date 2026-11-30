@@ -33,7 +33,21 @@
   $('#base-cross').textContent = fmt(C.TARIFFS.cross);
   $('#base-airport').textContent = C.TARIFFS.airport == null ? T.ASK : fmt(C.TARIFFS.airport);
   var cardVals = {};
-  $$('#tcards .tc').forEach(function (c) { cardVals[c.dataset.kind] = c; });
+  $$('#tcards .tc').forEach(function (c) {
+    cardVals[c.dataset.kind] = c;
+    c.addEventListener('click', function () {
+      var both = S.from.lat != null && S.to.lat != null;
+      if (both && T.calc(S.from, S.to, true).kind !== 'wait') {
+        /* маршрут уже отмечен: цена считается по нему, карточку не переключаем */
+        c.classList.remove('nope'); void c.offsetWidth; c.classList.add('nope');
+        say('Цена посчитана по маршруту на карте');
+        return;
+      }
+      S.manual = S.manual === c.dataset.kind ? null : c.dataset.kind;
+      if (navigator.vibrate) navigator.vibrate(8);
+      refresh();
+    });
+  });
   cardVals.city.querySelector('[data-val]').textContent = fmt(C.TARIFFS.city);
   cardVals.cross.querySelector('[data-val]').textContent = fmt(C.TARIFFS.cross);
   if (C.TARIFFS.airport != null) cardVals.airport.querySelector('[data-val]').textContent = fmt(C.TARIFFS.airport);
@@ -43,9 +57,23 @@
     from: { text: '', lat: null, lon: null },
     to: { text: '', lat: null, lon: null },
     when: 'now', day: 'today', time: '', touchedWhen: false,
+    manual: null,   /* тариф, выбранный нажатием на карточку (без карты) */
   };
   var typing = false;
-  var cur = T.calc(S.from, S.to, true);
+  /* если обе точки не отмечены, а человек нажал карточку тарифа, берём его выбор */
+  var MANUAL = {
+    city: function () { return { kind: 'city', price: C.TARIFFS.city, label: 'По городу', hint: 'Адрес можно не указывать, диспетчер уточнит', place: null, manual: true }; },
+    cross: function () { return { kind: 'cross', price: C.TARIFFS.cross, label: 'Через весь город', hint: 'Адрес можно не указывать, диспетчер уточнит', place: null, manual: true }; },
+    suburb: function () { return { kind: 'unknown', price: null, label: 'За город', hint: 'Цену по району назовёт диспетчер', place: null, manual: true }; },
+    airport: function () { return { kind: 'airport', price: C.TARIFFS.airport == null ? null : C.TARIFFS.airport, label: 'Аэропорт Манас', hint: 'Цену уточнит диспетчер', place: null, manual: true }; },
+  };
+  function calcCur(final) {
+    var c = T.calc(S.from, S.to, final);
+    if (S.from.lat != null && S.to.lat != null && c.kind !== 'wait') S.manual = null;   /* маршрут на карте важнее */
+    else if (S.manual && c.kind === 'wait') c = MANUAL[S.manual]();
+    return c;
+  }
+  var cur = calcCur(true);
 
   function mapLink(p) {
     return C.MAP_LINK.replace('{lon}', p.lon.toFixed(6)).replace('{lat}', p.lat.toFixed(6));
@@ -59,7 +87,7 @@
   function pointText(p) { return p.text || (p.lat != null ? 'точка на карте' : ''); }
 
   function buildMessage() {
-    var any = pointText(S.from) || pointText(S.to) || S.touchedWhen;
+    var any = pointText(S.from) || pointText(S.to) || S.touchedWhen || S.manual;
     var head = 'Здравствуйте, нужен трезвый водитель';
     if (!any) return head;
     var L = [head + '.'];
@@ -68,6 +96,7 @@
     if (pointText(S.to)) L.push('Куда: ' + pointText(S.to));
     if (S.to.lat != null) L.push('Карта: ' + mapLink(S.to));
     if (realRoute()) L.push('Маршрут: около ' + fmtKm(RT.res.km));
+    if (cur.manual && !pointText(S.from)) L.push('Адрес: скажу диспетчеру');
     var when = 'сейчас';
     if (S.when === 'later') {
       var day = S.day === 'tomorrow' ? 'завтра' : 'сегодня';
@@ -111,12 +140,13 @@
     Object.keys(cardVals).forEach(function (kk) {
       var c = cardVals[kk], on = kk === k;
       if (on) c.setAttribute('aria-current', 'true'); else c.removeAttribute('aria-current');
+      c.setAttribute('aria-checked', on ? 'true' : 'false');
     });
     fade(cardVals.suburb.querySelector('[data-val]'), cur.kind === 'suburb' ? fmt(cur.price) : cur.kind === 'unknown' ? 'уточним' : 'по прайсу');
     fade(cardVals.airport.querySelector('[data-val]'), C.TARIFFS.airport == null ? 'уточним' : fmt(C.TARIFFS.airport));
     var sel = cardVals[k];
     if (sel && sel.parentNode.scrollWidth > sel.parentNode.clientWidth) {
-      sel.parentNode.scrollTo({ left: sel.offsetLeft - 16, behavior: reduce ? 'auto' : 'smooth' });
+      sel.parentNode.scrollTo({ left: Math.max(0, sel.offsetLeft - sel.parentNode.firstElementChild.offsetLeft), behavior: reduce ? 'auto' : 'smooth' });
     }
     fade(priceLabel, cur.label || 'Стоимость');
     if (cur.price != null) { setNumber(cur.price); }
@@ -135,7 +165,7 @@
 
   var routeBox = $('.route');
   function refresh() {
-    cur = T.calc(S.from, S.to, !typing);
+    cur = calcCur(!typing);
     var url = waUrl();
     $$('[data-wa]').forEach(function (a) { a.href = url; });
     renderPrice();

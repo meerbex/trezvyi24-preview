@@ -184,12 +184,17 @@ html{touch-action:manipulation}
 .when-later[hidden]{display:none}
 
 /* карточки тарифов */
-.tcards{display:flex;gap:8px;overflow-x:auto;margin:0 -16px;padding:2px 16px;scroll-snap-type:x proximity;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.tcards{display:flex;gap:8px;overflow-x:auto;margin:0 -16px;padding:2px 16px;scroll-snap-type:x proximity;scroll-padding-inline:16px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .tcards::-webkit-scrollbar{display:none}
 .tc{flex:0 0 136px;scroll-snap-align:start;display:flex;flex-direction:column;justify-content:space-between;height:80px;padding:12px;background:var(--raised);border:1px solid var(--line);border-radius:12px;transition:border-color 200ms var(--ease),background-color 200ms var(--ease)}
 .tc-name{font-size:13px;line-height:16px;color:var(--text-2);transition:color 200ms var(--ease)}
 .tc-val{font-size:18px;line-height:24px;font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap;transition:opacity 140ms var(--ease)}
 .tc[aria-current=true]{border-color:var(--accent);background:var(--raised-2)}
+button.tc{font:inherit;color:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button.tc:active{transform:scale(.97)}
+button.tc:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tc.nope{animation:tc-nope 300ms var(--ease)}
+@keyframes tc-nope{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
 .tc[aria-current=true] .tc-name{color:var(--text)}
 
 /* цена */

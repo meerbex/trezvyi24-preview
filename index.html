@@ -425,11 +425,11 @@
           </div>
         </fieldset>
 
-        <div class="tcards" id="tcards" data-price-only role="list" aria-label="Тариф">
-          <div class="tc" role="listitem" data-kind="city"><span class="tc-name">Город</span><span class="tc-val" data-val>800 сом</span></div>
-          <div class="tc" role="listitem" data-kind="cross"><span class="tc-name">Через весь город</span><span class="tc-val" data-val>900 сом</span></div>
-          <div class="tc" role="listitem" data-kind="suburb"><span class="tc-name">За город</span><span class="tc-val" data-val>по прайсу</span></div>
-          <div class="tc" role="listitem" data-kind="airport"><span class="tc-name">Аэропорт</span><span class="tc-val" data-val>уточним</span></div>
+        <div class="tcards" id="tcards" data-price-only role="radiogroup" aria-label="Тариф: можно выбрать без карты">
+          <button type="button" class="tc" role="radio" aria-checked="false" data-kind="city"><span class="tc-name">Город</span><span class="tc-val" data-val>800 сом</span></button>
+          <button type="button" class="tc" role="radio" aria-checked="false" data-kind="cross"><span class="tc-name">Через весь город</span><span class="tc-val" data-val>900 сом</span></button>
+          <button type="button" class="tc" role="radio" aria-checked="false" data-kind="suburb"><span class="tc-name">За город</span><span class="tc-val" data-val>по прайсу</span></button>
+          <button type="button" class="tc" role="radio" aria-checked="false" data-kind="airport"><span class="tc-name">Аэропорт</span><span class="tc-val" data-val>уточним</span></button>
         </div>
 
         <div class="price" id="price" data-price-only aria-live="polite">
