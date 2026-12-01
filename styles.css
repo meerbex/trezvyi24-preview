@@ -46,9 +46,11 @@ html{touch-action:manipulation}
 /* ---------- шапка: на телефоне плашки поверх карты ---------- */
 .top{position:absolute;inset:0 0 auto 0;z-index:15;pointer-events:none;padding-top:env(safe-area-inset-top)}
 .top-in{height:56px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 12px}
-.logo{pointer-events:auto;display:inline-flex;align-items:center;height:40px;padding:0 12px;background:rgba(22,21,19,.9);border:1px solid var(--line);border-radius:12px}
-.logo-img{display:block;height:24px;width:auto}
-.foot-brand .logo-img{height:26px}
+.logo{pointer-events:auto;display:inline-flex;align-items:center;height:56px;padding:0 14px;background:rgba(22,21,19,.9);border:1px solid var(--line);border-radius:12px}
+.logo-img{display:block;height:36px;width:auto}
+@media (min-width:1024px){.logo-img{height:40px}}
+@media (max-width:359px){.logo-img{height:30px}.logo{height:50px;padding:0 12px}}
+.foot-brand .logo-img{height:40px}
 .logo-word{font-weight:500;font-size:16px;line-height:1;white-space:nowrap}
 .logo-24{margin-left:10px;padding-left:10px;border-left:1px solid var(--line);font-weight:500;font-size:16px;line-height:20px;color:var(--accent);font-variant-numeric:tabular-nums}
 .nav{display:none}
